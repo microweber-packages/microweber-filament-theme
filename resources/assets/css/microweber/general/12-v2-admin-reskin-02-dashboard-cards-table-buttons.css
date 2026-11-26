@@ -43,12 +43,26 @@ body.fi-panel-admin .mw-welcome-widget-heading {
 body.fi-panel-admin .fi-wi-stats-overview-stat,
 body.fi-panel-admin .fi-section {
     background-color: #ffffff !important;
-    /* Was a bluish #e8eef4 border + a near-invisible 0.04 shadow → cards read flat and
-       cool-tinted. Neutral hairline border + a proper soft shadow so each section floats
-       as a clean white surface (matches the demo). */
-    border: 1px solid var(--mw-border-subtle) !important;
-    box-shadow: 0 1px 4px rgba(24, 36, 51, 0.10) !important;
-    border-radius: var(--mw-radius-md) !important;  /* 4px — match the content-list cards + table cards (was 12px, read inconsistent) */
+    /* Match the old admin's cards EXACTLY (measured live): white, 4px radius, a soft
+       drop shadow (0 1px 4px rgba(0,0,0,0.16)) and NO border — the card floats on the
+       shadow alone. We previously carried a 1px hairline border + a lighter ink-tinted
+       0.10 shadow + a 6px radius, which read as a slightly different, bordered card
+       system. Borderless + the 0.16 shadow + 4px = the demo's single card treatment,
+       shared by sections, stat cards, table cards and content-list cards. */
+    border: none !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16) !important;
+    border-radius: 4px !important;
+}
+/* Dark mode: the light-mode drop shadow (black @ 0.16) is invisible on a dark
+   surface, and we removed the border — so give dark cards a subtle light hairline
+   ring for definition (matches the dark .fi-section treatment elsewhere). The stat
+   card also needs its dark surface restored: the base rule forces #ffffff and —
+   unlike .fi-section / .fi-ta-ctn — had no dark override, so stat cards rendered
+   glaringly WHITE on the dark dashboard. Pin the dark card surface here. */
+.dark body.fi-panel-admin .fi-wi-stats-overview-stat,
+.dark body.fi-panel-admin .fi-section {
+    background-color: #1f2937 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
 }
 
 /* ── Table: clean header and row styles ─────────────────────────── */
@@ -66,8 +80,15 @@ body.fi-panel-admin .fi-ta-row:hover .fi-ta-cell {
     background-color: rgba(24, 36, 51, 0.03) !important; /* ink #182433 @ 3%, no blue wash */
 }
 
-/* ── Primary action buttons: consistent with v2 blue ────────────── */
+/* ── Primary action buttons: SOLID navy #182433 + white, matching the real old
+ *    admin demo (its "New X"/create buttons are solid navy, not pastel). The
+ *    record-page SAVE (higher specificity) stays green; topbar Add/Live-Edit
+ *    keep their own soft pastel (excluded via :not). ─────────────────── */
 body.fi-panel-admin .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
-    background-color: rgba(var(--primary-500), 1) !important;
-    color: #fff !important;
+    background-color: #182433 !important;
+    color: #ffffff !important;
+}
+body.fi-panel-admin .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+body.fi-panel-admin .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg {
+    color: #ffffff !important;
 }

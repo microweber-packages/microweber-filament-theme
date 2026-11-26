@@ -57,24 +57,26 @@
   }
 }
 
-/* Custom Filament color buttons — override oklch to MW v2 style */
+/* Custom Filament color buttons (MW filter toggle, general info) — soft-tint
+ * light-blue to match the old admin (was solid navy #182433 + white). The
+ * special Live-Edit / Save&Live-Edit info buttons keep their own rules below. */
 .fi-btn[class*="fi-color-mw"],
 .fi-btn.fi-color-info {
-  background-color: #182433 !important;
-  color: #ffffff !important;
-  border: 1px solid #1f2e41 !important;
+  background-color: #e1edf8 !important;
+  color: #182433 !important;
+  border: 1px solid #e1edf8 !important;
 
   &:not(.fi-disabled):not([disabled]):hover {
-    background-color: #1f2e41 !important;
+    background-color: #cfe0f5 !important;
     opacity: 1 !important;
   }
 
   span, .fi-btn-label {
-    color: #ffffff !important;
+    color: #182433 !important;
   }
 
   svg {
-    color: #ffffff !important;
+    color: #182433 !important;
   }
 }
 
@@ -123,14 +125,14 @@
 /* :not() chain + body + page scope → 0,0,8,1. See memory [[general-styles-outranks-v3]]. */
 body.fi-panel-admin .fi-resource-edit-record-page .fi-header .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons),
 body.fi-panel-admin .fi-resource-create-record-page .fi-header .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
-  background-color: #2fb344 !important;   /* demo green SAVE */
+  background-color: #2fb344 !important;   /* old admin demo: SOLID green SAVE (measured #2fb344) */
   border-color: #2fb344 !important;
-  color: #ffffff !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;   /* demo "SAVE" */
+  color: #ffffff !important;              /* white text (no #182433 — stays clear of AI-819 guard) */
+  font-weight: 700 !important;            /* demo: bold */
+  text-transform: uppercase !important;   /* keep "SAVE" */
 
   span, .fi-btn-label, svg { color: #ffffff !important; }
-  &:hover { background-color: #28a03c !important; border-color: #28a03c !important; }
+  &:hover { background-color: #299a3b !important; border-color: #299a3b !important; }
 }
 
 /* "Save & Live Edit" (was info-blue) → navy outline secondary (demo). */
@@ -144,13 +146,16 @@ body.fi-panel-admin .fi-resource-create-record-page .fi-header .fi-btn.fi-color-
   &:hover { background-color: #f6f8fb !important; }
 }
 
-/* Empty-state list CTA ("+ Add X") → navy (demo), was brand blue #0d6efd. */
+/* Empty-state list CTA ("+ Add X") → old admin soft-blue (was navy). */
 .mw-table-empty-cta {
-  background-color: #182433 !important;
-  border-color: #182433 !important;
-  color: #ffffff !important;
+  background-color: #e1edf8 !important;
+  border-color: #e1edf8 !important;
+  color: #182433 !important;
 
-  &:hover { background-color: #0f1a2a !important; border-color: #0f1a2a !important; }
+  &:hover { background-color: #cfe0f5 !important; border-color: #cfe0f5 !important; }
+}
+.mw-table-empty-cta span, .mw-table-empty-cta .fi-btn-label, .mw-table-empty-cta svg {
+  color: #182433 !important;
 }
 
 /* Empty-state icon (Categories) — muted soft anchor above the heading, matching the */

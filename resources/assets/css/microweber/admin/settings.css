@@ -22,7 +22,7 @@
 
 .mw-settings-hub-card {
   background: var(--mw-bg-surface);
-  border-radius: var(--mw-radius-lg);
+  border-radius: 4px;  /* demo cards are 4px — unified with every other admin card */
   box-shadow: var(--mw-shadow-card);
   padding: var(--mw-space-md) var(--mw-space-md);  /* GR: md(16) */
 }
@@ -67,12 +67,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--mw-space-xl);  /* GR: xl(42) */
-  height: var(--mw-space-xl);
-  min-width: var(--mw-space-xl);
-  background: var(--mw-accent-light);
-  border-radius: 12px;
+  /* Match the old admin's settings icon tiles: ~48px soft-blue rounded squares
+     (.icon-holder = #e1edf8, 10px radius) — the same soft-blue family as the
+     topbar "+Add" button. The generic --mw-space-xl (26px) / --mw-accent-light
+     (pale ink grey) tokens read as small grey circles, which drifted from the
+     demo's roomy blue tiles. These are decorative category icons (not controls
+     or links), so the soft-blue matches without touching the ink-controls rule. */
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  background: #e1edf8;
+  border-radius: 10px;
   transition: background-color 0.15s ease;
+}
+/* Dark mode: the soft-blue #e1edf8 tile is a light-mode value — on a dark card it
+   reads as a bright blue chip. Hardcoding the light colour removed the old
+   var(--mw-accent-light) that flipped to a subtle tint in dark, so restore a
+   subtle light-on-dark tile here (flat rule + !important so it reliably wins). */
+.dark .mw-settings-hub-item-icon {
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
 .mw-settings-hub-item-content {

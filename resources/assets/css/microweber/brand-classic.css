@@ -1,0 +1,576 @@
+/* ============================================================================
+ * Microweber "classic brand" layer
+ * ----------------------------------------------------------------------------
+ * Pushes the Filament admin away from the generic stock look toward the classic
+ * Microweber feel: Jost brand typography on headings + the logo wordmark, warmer
+ * rounded surfaces, and stronger brand-blue accents on non-button chrome (active
+ * nav, links, focus rings). Deliberately does NOT recolour action buttons — the
+ * SAVE=green / +Add=navy decisions live elsewhere and stay.
+ *
+ * Imported LAST in index.css so it wins the cascade.
+ * ========================================================================== */
+
+/* --- Jost: the Microweber brand font (self-hosted variable TTF) ----------- */
+@font-face {
+    font-family: 'Jost';
+    src: url('/fonts/jost/Jost-Variable.ttf') format('truetype-variations'),
+         url('/fonts/jost/Jost-Variable.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Jost';
+    src: url('/fonts/jost/Jost-Italic-Variable.ttf') format('truetype-variations'),
+         url('/fonts/jost/Jost-Italic-Variable.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+}
+
+:root {
+    /* Match the old MW admin: Inter for everything, including headings (the old
+     * admin uses Inter throughout). The brand Jost font is kept only for the SVG
+     * logo wordmark, which is unaffected by this token. */
+    --mw-font-heading: var(--mw-font-sans, Inter), sans-serif;
+    --mw-brand-blue: #0d6efd;
+    --mw-brand-blue-ink: #0a58ca;
+    --mw-brand-blue-tint: rgba(13, 110, 253, 0.10);
+}
+
+/* --- Brand headings: Jost, confident, a touch tighter ---------------------- */
+.fi-body :is(h1, h2, h3, h4, h5, h6),
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-ta-header-heading,
+.fi-modal-heading,
+.fi-wi-stats-overview-stat-value,
+.fi-logo {
+    font-family: var(--mw-font-heading) !important;
+    letter-spacing: -0.015em;
+}
+
+/* Page title / dashboard welcome — bigger, bolder brand ink */
+.fi-header-heading {
+    font-size: 1.6rem !important;      /* ~26px — confident page title */
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    color: var(--mw-text-primary, #182433) !important;
+}
+
+/* Section / card titles in Jost semibold */
+.fi-section-header-heading,
+.mw-stats-card-title,
+.mw-quick-stat-card-label {
+    font-weight: 600 !important;
+}
+
+/* The logo wordmark — brand blue, confident weight (matches classic MW look) */
+.fi-logo {
+    font-weight: 700 !important;
+    color: var(--mw-brand-blue) !important;
+}
+
+/* --- Surfaces: match the old MW admin's subtle card look -------------------
+ * Old admin (demo.microweber.org v2, Bootstrap) cards = ~4px radius, soft
+ * shadow 0 1px 4px rgba(0,0,0,0.16), NO border. Mirror that here: a gentle
+ * radius, the same soft shadow, borderless. */
+.fi-section,
+.fi-card,
+.fi-modal-window,
+.fi-dropdown-panel,
+body.fi-panel-admin .mw-stats-card,
+body.fi-panel-admin .mw-quick-stat-card,
+body.fi-panel-admin .mw-quick-stat-card-content {
+    border-radius: 4px !important;  /* demo cards are 4px (comment above said 4px; code drifted to 8px) */
+}
+
+.fi-section,
+body.fi-panel-admin .mw-stats-card,
+body.fi-panel-admin .mw-quick-stat-card {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16) !important;
+    border: 0 !important;
+}
+
+/* Icon tiles a little softer */
+body.fi-panel-admin .mw-quick-stat-card-icon,
+.fi-avatar {
+    border-radius: 12px !important;
+}
+
+/* --- Stronger brand-blue accents (NON-button chrome) ----------------------- */
+/* Active sidebar item: brand-blue tint + text + accent bar.
+ * The theme paints the active item grey with an `html body.fi-panel-admin …`
+ * selector (specificity 0,4,2); we out-specify it (html + .fi-sidebar + tag a =
+ * 0,5,3) so the brand-blue active state wins. */
+/* Match the old admin demo: active item has NO filled pill — just the label
+ * underlined in INK with a transparent background, ink text + ink icon. (The
+ * demo colours the active nav ink #182433, not blue — blue is for links only.) */
+html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn,
+html body.fi-panel-admin .fi-sidebar a.fi-sidebar-item-btn[aria-current="page"] {
+    background-color: transparent !important;
+    color: #182433 !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn .fi-sidebar-item-label {
+    text-decoration: underline !important;
+    text-decoration-color: #182433 !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 4px !important;
+}
+html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn .fi-sidebar-item-icon,
+html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn svg {
+    color: #182433 !important;
+}
+
+/* Inline links use the brand blue */
+.fi-link:not(.fi-btn) {
+    color: var(--mw-brand-blue) !important;
+}
+
+/* --- Active tab → INK #182433 (matches the real old admin demo) ------------
+ * The demo's active form tabs (Shop Details / SEO / …) are ink: ink underline +
+ * ink label. (An earlier pass had recoloured them brand-blue; that diverged from
+ * the demo, same as the soft-tint buttons did.) Recolour the border-bottom, the
+ * label/icon, AND the theme's ::after bar so the whole active tab reads ink. */
+html body.fi-panel-admin .fi-tabs-item.fi-active,
+html body.fi-panel-admin .fi-tabs-item[aria-selected="true"] {
+    border-bottom-color: #182433 !important;
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-tabs-item.fi-active .fi-tabs-item-label,
+html body.fi-panel-admin .fi-tabs-item.fi-active .fi-tabs-item-icon,
+html body.fi-panel-admin .fi-tabs-item.fi-active svg {
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-tabs-item.fi-active::after,
+html body.fi-panel-admin .fi-tabs-item[aria-selected="true"]::after {
+    background-color: #182433 !important;
+}
+
+/* --- Round interactive surfaces -------------------------------------------- */
+/* Prior "reskin" work hardcoded border-radius:4px !important on buttons, topbar
+ * and inputs to flatten the admin. Re-round them for the warm brand look. The
+ * body.fi-panel-admin prefix + !important out-ranks those single-class rules. */
+/* Old admin = Bootstrap ~4px radius on controls; use a subtle 6px so buttons,
+ * inputs and tables read like the old admin (not the warmer earlier pass). */
+body.fi-panel-admin .fi-btn,
+body.fi-panel-admin .fi-dropdown-list-item,
+body.fi-panel-admin .fi-ta-action-btn,
+body.fi-panel-admin .admin-toolbar-add .fi-btn,
+body.fi-panel-admin .admin-toolbar-live-edit .fi-btn,
+body.fi-panel-admin .fi-topbar .fi-btn {
+    border-radius: 6px !important;
+}
+body.fi-panel-admin .fi-input,
+body.fi-panel-admin .fi-select-input,
+body.fi-panel-admin .fi-input-wrp,
+body.fi-panel-admin .fi-fo-field-wrp input:not([type="checkbox"]):not([type="radio"]),
+body.fi-panel-admin .fi-fo-field-wrp textarea,
+body.fi-panel-admin .fi-global-search-field .fi-input-wrp,
+body.fi-panel-admin .fi-topbar input {
+    border-radius: 4px !important;  /* demo inputs are 4px — unified with the 4px cards */
+}
+
+/* Full demo match for form controls (user decision 2026-11-26): the old admin's
+   inputs/selects/textareas are roomier than our densified fields — 16px text,
+   ~39px tall, 7px/12px padding. Bring ours up to that so forms read like the demo
+   rather than a compact variant. Scoped to real form fields via .fi-fo-field
+   (Filament v5's field wrapper) so the global-search pill, topbar inputs and
+   checkboxes/radios keep their own sizing. */
+body.fi-panel-admin .fi-fo-field .fi-input,
+body.fi-panel-admin .fi-fo-field .fi-select-input,
+body.fi-panel-admin .fi-fo-field input:not([type="checkbox"]):not([type="radio"]),
+body.fi-panel-admin .fi-fo-field textarea {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+}
+body.fi-panel-admin .fi-fo-field .fi-input-wrp {
+    /* 38px on desktop — the demo's compact field height (was 44px, which read as
+       too tall/airy on desktop). Mobile bumps back to 44px below for touch. */
+    min-height: 38px !important;
+}
+body.fi-panel-admin .fi-fo-field .fi-input,
+body.fi-panel-admin .fi-fo-field .fi-select-input {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}
+/* Mobile / touch: keep form fields at the 44px touch-target floor. */
+@media (max-width: 1023.98px) {
+    body.fi-panel-admin .fi-fo-field .fi-input-wrp {
+        min-height: 44px !important;
+    }
+    body.fi-panel-admin .fi-fo-field .fi-input,
+    body.fi-panel-admin .fi-fo-field .fi-select-input {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+}
+/* Tables & their toolbar/search chrome — 4px to match the demo's single card
+   radius (was 8px, out of step with the 4px sections/stat cards). */
+body.fi-panel-admin .fi-ta,
+body.fi-panel-admin .fi-ta-ctn,
+body.fi-panel-admin .fi-tabs {
+    border-radius: 4px !important;
+}
+/* Badges stay pill-soft */
+body.fi-panel-admin .fi-badge {
+    border-radius: 999px !important;
+}
+
+/* Toggle ON → INK #182433. The old admin demo colours checked controls ink
+ * (blue is reserved for links), so switches read ink, not brand-blue. */
+html body.fi-panel-admin .fi-toggle.fi-toggle-on {
+    background-color: #182433 !important;
+}
+
+/* === Button palette — EXACT old admin demo (measured) ======================
+ * demo.microweber.org/v2/admin uses SOLID colours for action buttons, NOT the
+ * flat pastel an earlier pass applied:
+ *   • Create ("New X" / "+ Add page" / "Add menu item")  → SOLID navy #182433 + white
+ *   • SAVE / success                                     → SOLID green #2fb344 + white
+ *   • Topbar global "+ Add" / "Edit"                     → soft pastel (own .admin-toolbar-* rules, excluded)
+ *   • Status pills                                       → pastel (badge.css, untouched)
+ * brand-classic is imported LAST; the `html body` prefix + create-context
+ * selectors make it the authority over the earlier soft-tint rules. The
+ * record-page SAVE (.fi-resource-edit-record-page …, +1 class) still out-ranks
+ * the create-navy rule, so SAVE stays green on edit/create pages. */
+html body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons),
+html body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons),
+html body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
+    background-color: #182433 !important;
+    color: #ffffff !important;
+    border-color: #182433 !important;
+}
+html body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg,
+html body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg,
+html body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg {
+    color: #ffffff !important;
+}
+html body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons):hover,
+html body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons):hover,
+html body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons):hover {
+    background-color: #0f1a2a !important;
+    color: #ffffff !important;
+    border-color: #0f1a2a !important;
+}
+/* NB: `.fi-btn.fi-color-success` is ALREADY solid green #2fb344 in
+ * filament/support/button/theme.css, and `.fi-ta-content .fi-btn.fi-color-success`
+ * (radius.css) deliberately keeps the in-table STATUS pills pastel. We must NOT
+ * add a broader solid-green success rule here — it would out-rank that pastel
+ * override and turn the "Published" status pill solid. Record-page SAVE is
+ * `.fi-color-primary` (greened by its own record-page rule), not success. */
+
+/* --- OUTLINED button variants (.fi-outlined) ------------------------------
+ * An outlined button must actually read as outlined: transparent fill, a
+ * coloured border and matching text. Our solid-navy primary override (reskin-02)
+ * and the solid-green `.fi-color-success` base were also catching `.fi-outlined`
+ * primary/success, painting them solid (visible on the Kitchen Sink gallery and
+ * any outlined CTA). Scope these to `.fi-outlined` so solid buttons and the
+ * pastel in-table STATUS pills (never `.fi-outlined`) are untouched. Navy outline
+ * matches the pinned "navy-outline Save & Live Edit" decision; green outline
+ * mirrors the solid-green SAVE in its outlined form. */
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
+    background-color: transparent !important;
+    border-color: #182433 !important;
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg {
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons):hover {
+    background-color: rgba(24, 36, 51, 0.06) !important;
+    border-color: #0f1a2a !important;
+}
+/* Dark mode: navy #182433 border+text is nearly invisible on the dark surface, so
+   use a light slate outline/label (the outlined-success green stays readable on
+   dark and needs no override). */
+html.dark body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
+    border-color: #cbd5e1 !important;
+    color: #e5e7eb !important;
+}
+html.dark body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html.dark body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg {
+    color: #e5e7eb !important;
+}
+html.dark body.fi-panel-admin .fi-btn.fi-outlined.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons):hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: #e5e7eb !important;
+}
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-success {
+    background-color: transparent !important;
+    border-color: #2fb344 !important;
+    color: #2fb344 !important;
+}
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-success span,
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-success svg {
+    color: #2fb344 !important;
+}
+html body.fi-panel-admin .fi-btn.fi-outlined.fi-color-success:hover {
+    background-color: rgba(47, 179, 68, 0.08) !important;
+}
+
+/* --- Filament ToggleButtons (single/multi select: a module's Align, style, etc.)
+ * Each option is a .fi-btn.fi-color-primary, so the solid-navy primary override
+ * fills EVERY option navy and the selected/unselected distinction disappears (you
+ * can't tell which Align is chosen). Filament marks the chosen option with
+ * aria-pressed="true", so restore the distinction the admin way: selected = solid
+ * ink #182433, unselected = white with an ink label + hairline border. Scoped to
+ * primary options so semantic (success/danger) toggle groups keep their colours. */
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"] {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"] span,
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"] svg {
+    color: #182433 !important;
+}
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"]:hover {
+    background-color: #f1f5f9 !important;
+}
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="true"] {
+    background-color: #182433 !important;
+    color: #ffffff !important;
+    border: 1px solid #182433 !important;
+}
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="true"] span,
+html body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="true"] svg {
+    color: #ffffff !important;
+}
+/* Dark mode: unselected = dark surface + light label, selected stays solid ink. */
+html.dark body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"] {
+    background-color: #1f2937 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #e5e7eb !important;
+}
+html.dark body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"] span,
+html.dark body.fi-panel-admin .fi-fo-toggle-buttons .fi-btn.fi-color.fi-color-primary[aria-pressed="false"] svg {
+    color: #e5e7eb !important;
+}
+
+/* === Inputs — old admin uses white fields with a subtle border =============
+ * LIGHT MODE ONLY (html:not(.dark)) — in dark mode the theme's native dark
+ * input styling applies, so we don't force white fields onto a dark panel. */
+/* White fill for every field element. */
+html:not(.dark) body.fi-panel-admin .fi-input,
+html:not(.dark) body.fi-panel-admin .fi-input-wrp,
+html:not(.dark) body.fi-panel-admin .fi-fo-field-wrp input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) body.fi-panel-admin .fi-fo-field-wrp textarea,
+html:not(.dark) body.fi-panel-admin .fi-select-input {
+    background-color: #ffffff !important;
+}
+/* The hairline border belongs on the WRAPPER only. Filament nests the <input> /
+   <select> / <textarea> inside .fi-input-wrp, which already carries the border —
+   applying it to the inner element too produced a DOUBLE border, and on
+   overflow:hidden wrappers (global + table search) the inner border was CLIPPED to
+   a thin cut line. Border on the wrapper; inner field elements are borderless. */
+html:not(.dark) body.fi-panel-admin .fi-input-wrp {
+    border: 1px solid #e2e8f0 !important;
+}
+html:not(.dark) body.fi-panel-admin .fi-input-wrp .fi-input,
+html:not(.dark) body.fi-panel-admin .fi-input-wrp .fi-select-input,
+html:not(.dark) body.fi-panel-admin .fi-input-wrp input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) body.fi-panel-admin .fi-input-wrp textarea {
+    border: none !important;
+    box-shadow: none !important;
+}
+/* Dark mode: some input wrappers (table search, filter, global search) rendered a
+   WHITE fill on the dark panel — a glaring light box on a dark surface. Give every
+   input wrapper the dark input surface + a subtle light hairline, and the inner
+   field a dark fill with light text. (Single border — wrapper only — like light.) */
+html.dark body.fi-panel-admin .fi-input-wrp {
+    background-color: #1f2937 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html.dark body.fi-panel-admin .fi-input-wrp .fi-input,
+html.dark body.fi-panel-admin .fi-input-wrp .fi-select-input,
+html.dark body.fi-panel-admin .fi-input-wrp input:not([type="checkbox"]):not([type="radio"]),
+html.dark body.fi-panel-admin .fi-input-wrp textarea {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #e5e7eb !important;
+}
+
+/* Focus ring = brand blue, so interactive focus reads as "Microweber" */
+.fi-input:focus,
+.fi-select-input:focus,
+.fi-input-wrapper:focus-within {
+    --tw-ring-color: var(--mw-brand-blue) !important;
+}
+
+/* --- Stat-overview cards (orders/dashboard filters) ------------------------ */
+/* The warmed radius exposed a corner artifact where the active-filter indicator
+ * (and the optional trend sparkline) meets the rounded edge, so clip the card to
+ * its own radius. Unify the radius to the shared card token (--mw-radius-md) so
+ * every surface — stat cards, .fi-section panels, content-list cards — shares
+ * ONE small radius, matching the old admin's flat 4px cards (was a lone 16px). */
+body.fi-panel-admin .fi-wi-stats-overview-stat {
+    border-radius: 4px !important;  /* demo cards are 4px — unified across all card surfaces */
+    overflow: hidden !important;
+}
+
+/* (Table header tint/typography intentionally omitted — stock Filament sets the
+ * header background in a cascade @layer that out-ranks the theme sheet, and the
+ * existing uppercase-grey headers already read well.) */
+
+/* --- Sidebar: crisper, muted group labels + a touch more rhythm ----------- */
+body.fi-panel-admin .fi-sidebar-group-label {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    color: #94a3b8 !important;
+}
+/* === Match old MW admin — measured spacing & sizing ======================== */
+/* Sidebar nav items — old: 16px/400, ~15px vertical padding. html prefix beats
+ * the theme's own .fi-sidebar-item-btn rule (general-styles). */
+html body.fi-panel-admin .fi-sidebar-item-btn {
+    font-size: 16px !important;   /* old admin demo: nav items are 16px */
+    padding-top: 11px !important;
+    padding-bottom: 11px !important;
+}
+html body.fi-panel-admin .fi-sidebar-item-label {
+    font-size: 16px !important;   /* old admin demo: 16px */
+}
+
+/* Card body padding — old card-body: 16px 24px. */
+body.fi-panel-admin .fi-section-content,
+body.fi-panel-admin .fi-section-content-ctn {
+    padding: 16px 24px !important;
+}
+
+/* Dashboard stat icon tiles — old: 60×60, 5px radius. */
+body.fi-panel-admin .mw-quick-stat-card-icon {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 6px !important;
+}
+
+/* Page title — old welcome heading is big (36px/700); scale ours up. */
+html body.fi-panel-admin .fi-header-heading {
+    font-size: 1.75rem !important;      /* ~28px */
+    font-weight: 700 !important;
+}
+/* Dashboard welcome widget heading — old admin renders it at 36px/700. */
+body.fi-panel-admin .mw-welcome-widget-heading {
+    font-size: 2.1rem !important;       /* ~34px — matches the old big welcome */
+    font-weight: 700 !important;
+    margin-bottom: 10px !important;
+}
+/* Inline links read a touch larger in the old admin (16px). */
+body.fi-panel-admin .fi-link:not(.fi-btn) {
+    font-size: 15px !important;
+}
+
+/* ============================================================================
+ * DARK MODE — soft-tint button consistency
+ * The light soft-tints (#e1edf8 / #e2f9e6 / white inputs) bleed into dark mode
+ * and read as bright/near-white buttons. Give dark-appropriate soft tints:
+ * the brand colour at low alpha over the dark panel + a light-tint label.
+ * Selectors mirror the light source rules + a leading `html.dark` so they win.
+ * ========================================================================== */
+
+/* Create buttons (header/table/menu "New X") → solid navy, lightened for dark
+ * visibility (#2d4a6e) + white text. Matches the light-mode solid navy. */
+html.dark body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons),
+html.dark body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons),
+html.dark body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
+    background-color: #2d4a6e !important;
+    color: #ffffff !important;
+    border-color: #2d4a6e !important;
+}
+html.dark body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html.dark body.fi-panel-admin .fi-header-actions-ctn .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg,
+html.dark body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html.dark body.fi-panel-admin .fi-ta-actions .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg,
+html.dark body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) span,
+html.dark body.fi-panel-admin .mw-menu-editor .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) svg {
+    color: #ffffff !important;
+}
+
+/* MW filter toggle / info / empty-state CTA — keep a soft blue tint in dark. */
+html.dark body.fi-panel-admin .fi-btn[class*="fi-color-mw"],
+html.dark body.fi-panel-admin .fi-btn.fi-color-info,
+html.dark .mw-table-empty-cta {
+    background-color: rgba(96, 165, 250, 0.20) !important;
+    color: #bfdbfe !important;
+    border-color: transparent !important;
+}
+html.dark body.fi-panel-admin .fi-btn[class*="fi-color-mw"] span,
+html.dark body.fi-panel-admin .fi-btn[class*="fi-color-mw"] svg,
+html.dark body.fi-panel-admin .fi-btn.fi-color-info span,
+html.dark body.fi-panel-admin .fi-btn.fi-color-info svg {
+    color: #bfdbfe !important;
+}
+
+/* Green family — record-page SAVE (.fi-color-primary) → solid green on dark.
+ * (.fi-color-success is left to its base rule + the table-content pastel
+ * override, so in-table "Published" status pills stay pastel in dark too.) */
+html.dark body.fi-panel-admin .fi-resource-edit-record-page .fi-header .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons),
+html.dark body.fi-panel-admin .fi-resource-create-record-page .fi-header .fi-btn.fi-color-primary:not(.admin-toolbar-add):not(.admin-toolbar-live-edit):not(.admin-toolbar-buttons) {
+    background-color: #2fb344 !important;
+    color: #ffffff !important;
+    border-color: #2fb344 !important;
+}
+html.dark body.fi-panel-admin .fi-resource-edit-record-page .fi-header .fi-btn.fi-color-primary span,
+html.dark body.fi-panel-admin .fi-resource-edit-record-page .fi-header .fi-btn.fi-color-primary .fi-btn-label,
+html.dark body.fi-panel-admin .fi-resource-edit-record-page .fi-header .fi-btn.fi-color-primary svg,
+html.dark body.fi-panel-admin .fi-resource-create-record-page .fi-header .fi-btn.fi-color-primary span,
+html.dark body.fi-panel-admin .fi-resource-create-record-page .fi-header .fi-btn.fi-color-primary .fi-btn-label {
+    color: #ffffff !important;
+}
+
+/* ============================================================================
+ * SPACIOUS LAYOUT — match the old admin's airy feel
+ * The admin had been densified; the old admin (demo) is notably more spacious
+ * (generous content padding, tall list rows, big ~110px thumbnails, large
+ * headings). Open it up again — moderately, so the wide-viewport gutter
+ * "blow-out" the spacing tokens were reduced for does not return.
+ * ========================================================================== */
+
+/* Generous content-area padding (was tight ~10/18). */
+@media (min-width: 1024px) {
+    html body.fi-panel-admin .fi-main {
+        padding-top: 18px !important;
+        padding-bottom: 36px !important;
+        padding-inline: 30px !important;
+    }
+}
+
+/* Larger, airier list rows. (Content-list grid-card thumbnails + text are sized
+   at source in filament/tables/theme.css — the `.fi-ta-record .group …` block —
+   which wins on specificity; don't duplicate those here.) */
+html body.fi-panel-admin .fi-ta-record-content {
+    padding-top: 15px !important;
+    padding-bottom: 15px !important;
+}
+
+/* Larger page/list headings (old admin headings are bigger than the dense 18px).
+   The page-header heading is pinned to 18px by a (0,3,1) rule
+   (body.fi-panel-admin .fi-page-header-main-ctn .fi-header-heading) — match that
+   scope + the table header heading so the increase actually wins. */
+html body.fi-panel-admin .fi-page-header-main-ctn .fi-header-heading,
+html body.fi-panel-admin .fi-header .fi-header-heading,
+html body.fi-panel-admin .fi-ta-header-heading {
+    font-size: 1.5rem !important;      /* ~24px, airier than the dense 18px */
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+}
+
+/* A touch more breathing room inside section/card bodies. */
+html body.fi-panel-admin .fi-section-content,
+html body.fi-panel-admin .fi-section-content-ctn {
+    padding: 20px 26px !important;
+}
