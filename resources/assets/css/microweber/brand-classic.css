@@ -126,6 +126,22 @@ html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-i
 html body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn svg {
     color: #182433 !important;
 }
+/* Dark mode: the ink #182433 active treatment above is nearly invisible on the
+   dark sidebar (#1f2937). Translate it to a light label + light underline + light
+   icon. The `html.dark` prefix lifts specificity one class above the light rules
+   so it wins (the generic .dark sidebar override was losing to them). */
+html.dark body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn,
+html.dark body.fi-panel-admin .fi-sidebar a.fi-sidebar-item-btn[aria-current="page"] {
+    color: #f1f5f9 !important;
+}
+html.dark body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #f1f5f9 !important;
+    text-decoration-color: #f1f5f9 !important;
+}
+html.dark body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn .fi-sidebar-item-icon,
+html.dark body.fi-panel-admin .fi-sidebar .fi-sidebar-item.fi-active > a.fi-sidebar-item-btn svg {
+    color: #f1f5f9 !important;
+}
 
 /* Inline links use the brand blue */
 .fi-link:not(.fi-btn) {
@@ -150,6 +166,25 @@ html body.fi-panel-admin .fi-tabs-item.fi-active svg {
 html body.fi-panel-admin .fi-tabs-item.fi-active::after,
 html body.fi-panel-admin .fi-tabs-item[aria-selected="true"]::after {
     background-color: #182433 !important;
+}
+/* Dark mode: the ink active-tab treatment above is dark-on-dark (ink #182433 on
+   the #1f2937 tab bar) — the active tab label disappears. The theme's generic
+   .dark rule recolours .fi-tabs-item but NOT the inner .fi-tabs-item-label, and
+   these html-prefixed light rules outrank it. Mirror them with html.dark so the
+   whole active tab (label + icon + underline + ::after bar) reads light. */
+html.dark body.fi-panel-admin .fi-tabs-item.fi-active,
+html.dark body.fi-panel-admin .fi-tabs-item[aria-selected="true"] {
+    border-bottom-color: #f9fafb !important;
+    color: #f9fafb !important;
+}
+html.dark body.fi-panel-admin .fi-tabs-item.fi-active .fi-tabs-item-label,
+html.dark body.fi-panel-admin .fi-tabs-item.fi-active .fi-tabs-item-icon,
+html.dark body.fi-panel-admin .fi-tabs-item.fi-active svg {
+    color: #f9fafb !important;
+}
+html.dark body.fi-panel-admin .fi-tabs-item.fi-active::after,
+html.dark body.fi-panel-admin .fi-tabs-item[aria-selected="true"]::after {
+    background-color: #f9fafb !important;
 }
 
 /* --- Round interactive surfaces -------------------------------------------- */
@@ -569,8 +604,117 @@ html body.fi-panel-admin .fi-ta-header-heading {
     line-height: 1.25 !important;
 }
 
-/* A touch more breathing room inside section/card bodies. */
+/* Card body padding — demo old admin card body is ~16px 24px; bias the vertical
+   tighter (14px) because stacked sidebar cards (Visibility / Where to put it /
+   Tags …) read too airy at 20px, while keeping 24px horizontal so field content
+   isn't cramped against the card edge. This `html body` rule is the specificity
+   winner over the 16px/10px attempts below/elsewhere — keep it the single source. */
 html body.fi-panel-admin .fi-section-content,
 html body.fi-panel-admin .fi-section-content-ctn {
-    padding: 20px 26px !important;
+    padding: 14px 24px !important;
+}
+
+/* (Reverted 2026-11-26 — user decision: the old design looks better. The
+   content-form flat sidebar and large 26px Title migration were removed; the
+   sidebar keeps its elevated cards and the Title stays a normal input. The
+   tighter 14px 24px card padding above is kept, as is the dark nav/tab
+   visibility fix below, neither of which was part of the revert.) */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN-CONSISTENCY NORMALIZATION — Fable critic audit, 2026-11-26
+   The admin had buttons in a mix of sizes and some misaligned/overlapping
+   items. Normalize control heights, radii and alignment per the audit.
+   Scoped to body.fi-panel-admin; brand-classic loads last so these win.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── #2/#3 Topbar: one 38px control height + 6px radius, vertically centred,
+   no negative-margin overlap, and a 16px end gutter (avatar was flush). ── */
+body.fi-panel-admin .fi-topbar .admin-toolbar-buttons,
+body.fi-panel-admin .fi-topbar .admin-toolbar-add,
+body.fi-panel-admin .fi-topbar .admin-toolbar-live-edit {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+body.fi-panel-admin .fi-topbar .fi-icon-btn,
+body.fi-panel-admin .fi-topbar .fi-user-menu-trigger {
+    height: 38px !important;
+    width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 6px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+body.fi-panel-admin .fi-topbar .fi-input-wrp { border-radius: 6px !important; }
+body.fi-panel-admin .fi-topbar { padding-right: 16px !important; column-gap: 8px !important; }
+/* #9 — the topbar bottom border used the LIGHT value (#e8eef4) in dark → a bright
+   line. Use the dark hairline token. */
+.dark body.fi-panel-admin .fi-topbar { border-bottom-color: rgba(255, 255, 255, 0.10) !important; }
+
+/* ── #4 Table toolbar (search + Filter + Column manager + sort): one 38px
+   height + 6px radius so the three controls stop being 45/38/36. ── */
+body.fi-panel-admin .fi-ta-header-toolbar .fi-btn,
+body.fi-panel-admin .fi-ta-header-toolbar .fi-icon-btn {
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 6px !important;
+}
+body.fi-panel-admin .fi-ta-header-toolbar .fi-icon-btn { width: 38px !important; }
+body.fi-panel-admin .fi-ta-header-toolbar .fi-input-wrp { border-radius: 6px !important; }
+
+/* ── #5/#12 Small buttons were forced to 45px (same as medium), and small
+   icon-buttons came in two sizes/radii. Give sm a real, smaller size. ── */
+body.fi-panel-admin .fi-btn.fi-size-sm {
+    min-height: 32px !important;
+    height: auto !important;
+}
+body.fi-panel-admin .fi-icon-btn.fi-size-sm {
+    height: 32px !important;
+    width: 32px !important;
+    min-height: 32px !important;
+    border-radius: 6px !important;
+}
+
+/* ── #11 Searchable (JS) selects rendered 50px while native selects/inputs are
+   38px in the same form — kill the extra wrapper padding. ── */
+body.fi-panel-admin .fi-fo-select .fi-input-wrp:has(.fi-fo-select-input),
+body.fi-panel-admin .fi-input-wrp:has(> .choices),
+body.fi-panel-admin .fi-fo-select-input-ctn {
+    min-height: 38px !important;
+}
+body.fi-panel-admin .fi-fo-select-input-ctn { padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* ── #14 Pagination per-page select should match the toolbar input height. ── */
+body.fi-panel-admin .fi-pagination .fi-input-wrp {
+    min-height: 38px !important;
+    border-radius: 6px !important;
+}
+
+/* ── #15 Secondary (gray) buttons had border:0 while the primary beside them has
+   a 1px border → add a hairline so peers match. ── */
+body.fi-panel-admin .fi-btn.fi-color-gray,
+body.fi-panel-admin .fi-btn:not([class*="fi-color"]) {
+    border: 1px solid var(--mw-border-color, #e2e8f0) !important;
+}
+.dark body.fi-panel-admin .fi-btn.fi-color-gray,
+.dark body.fi-panel-admin .fi-btn:not([class*="fi-color"]) {
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* ── #10 Contained-tabs panel used a neutral #171717 bg in dark while the
+   sections inside are slate #1f2937 → align to the slate surface. ── */
+.dark body.fi-panel-admin .fi-sc-tabs.fi-contained,
+.dark body.fi-panel-admin .fi-tabs-contained {
+    background-color: #1f2937 !important;
+}
+
+/* ── #7 Solid primary buttons (navy New X / Save Settings / green record SAVE)
+   carried a stray blue border that read as a blue OUTLINE on the dark settings
+   page. Match the border to the solid fill so they read as clean filled buttons.
+   (Does not touch the intentionally-outlined "Save & Live Edit", which is a
+   gray/secondary button, not .fi-color-primary.) ── */
+body.fi-panel-admin .fi-btn.fi-color-primary:not(.fi-outlined) {
+    border-color: transparent !important;
 }
